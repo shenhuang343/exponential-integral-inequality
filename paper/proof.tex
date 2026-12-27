@@ -1,0 +1,371 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=23mm,top=26mm,bottom=25mm]{geometry}
+\usepackage{fontspec,amsmath,mathtools,unicode-math}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\newif\ifzh
+\ifdefined\Chinese\zhtrue\else\zhfalse\fi
+\ifzh
+  \usepackage{xeCJK}
+  \setCJKmainfont{Noto Serif CJK SC}
+  \setCJKsansfont{Noto Sans CJK SC}
+  \setCJKmonofont{Noto Sans Mono CJK SC}
+\fi
+\setmainfont{texgyrepagella-regular.otf}[BoldFont=texgyrepagella-bold.otf,
+  ItalicFont=texgyrepagella-italic.otf,BoldItalicFont=texgyrepagella-bolditalic.otf]
+\setmathfont{texgyrepagella-math.otf}
+\setsansfont{Open Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=.82]
+\definecolor{ink}{HTML}{172E38}
+\definecolor{sea}{HTML}{006C65}
+\definecolor{mist}{HTML}{EBF5F3}
+\definecolor{quiet}{HTML}{435C68}
+\definecolor{rust}{HTML}{9F4A28}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=sea}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5.5pt plus 1pt}
+\setlength\emergencystretch{1em}
+\setlength\abovedisplayskip{6pt plus 1pt}
+\setlength\belowdisplayskip{6pt plus 1pt}
+\setlength\abovedisplayshortskip{4pt}
+\setlength\belowdisplayshortskip{5pt}
+\ifzh\linespread{1.18}\else\linespread{1.04}\fi
+\newcommand{\bi}[2]{\ifzh #1\else #2\fi}
+\newcommand{\pagehead}[2]{\clearpage{\sffamily\color{sea}\bfseries\fontsize{11}{14}\selectfont
+   #1\hspace{8pt}}\hspace{1pt}{\sffamily\bfseries\fontsize{19}{26}\selectfont #2}\par\vspace{3pt}}
+\newcommand{\topic}[1]{\par\vspace{3pt}{\sffamily\bfseries\color{sea}\large #1}\par\nobreak}
+\newcommand{\source}[2]{\href{https://math.stackexchange.com/#1}{#2}}
+\newcommand{\repo}[2]{\href{https://github.com/shenhuang343/exponential-integral-inequality/blob/main/ExpIntegral/#1.lean}{#2}}
+\newcommand{\formal}[2]{\par\vfill{\color{quiet}\sffamily\small
+\textbf{Lean}\quad\repo{#1}{\texttt{#1.lean}}\hspace{8pt}#2}\par}
+\newtcolorbox{claim}{enhanced,frame hidden,colback=mist,coltext=ink,boxrule=0pt,
+   sharp corners,borderline west={2pt}{0pt}{sea},left=9pt,right=9pt,top=6pt,bottom=6pt,
+   before skip=6pt,after skip=6pt}
+\newcommand{\e}{\mathrm e}
+\newcommand{\dd}{\,\mathrm d}
+\DeclareMathOperator{\arsinh}{arsinh}
+\begin{document}
+\color{ink}
+{\sffamily\bfseries\fontsize{23}{29}\selectfont
+ \bi{带三次项边界的指数积分不等式}{An exponential integral inequality\\[2pt]with sharp cubic bounds}\par}
+{\sffamily\color{quiet}\small
+ \bi{OpenAI Codex 撰写并形式化}{Proof and formalization by OpenAI Codex}
+ \quad$\cdot$\quad \bi{尚未经过人工同行评审}{No human peer review claimed}\par}
+\vspace{3pt}
+\bi{2021 年，Anders Kaseorg 在讨论一道循环求和题时猜测，对所有正实数 $x,y$，}
+{In 2021, Anders Kaseorg proposed the following estimate for positive reals $x,y$ while discussing a cyclic sum.}
+\[
+ \sqrt{\frac{x^y}{y}}-1\ \ge\ F(x)-F(y),
+ \qquad F(x)=\frac{\log x}{2\sqrt[4]{1+(\log x)^2/3}}. \tag{K}
+\]
+\bi{我们证明这个逐项不等式，且等号仅在 $x=y=1$ 时成立。关键在于证明下述更一般的命题。它由 user582761 于 2026 年 12 月 26 日提出。这里的 $\log$ 都是自然对数。}
+{We prove (K), with equality only at $x=y=1$, by establishing the more general assertion posed by user582761 on 26 December 2026. All logarithms are natural.}
+
+\topic{\bi{主定理}{Main theorem}}
+\bi{对 $r\ge0$，定义两条边界函数}{For $r\ge0$, define the two envelopes}
+\[
+ \ell(r)=\frac{3r^2}{6+5r},\qquad m(r)=r^2-\ell(r),\qquad
+ L(r)=\log(1+\ell(r)),
+\]
+\[
+ U(r)=\max\left\{\min\left\{\frac{r^2}{2},\,\log(1+r^2)\right\},
+                        \log(1+m(r))\right\}.
+\]
+\begin{claim}
+\bi{设 $h:\mathbb R\to\mathbb R$ 可测，且几乎处处满足}
+{Let $h:\mathbb R\to\mathbb R$ be measurable and suppose that, almost everywhere,}
+\[
+   L(|s|)\le h(s)\le U(|s|).
+\]
+\bi{则对任意实数 $u,v$，}{Then, for every pair of real numbers $u,v$,}
+\[
+ {\displaystyle \frac12 \int_v^u \e^{-h(s)/2}\dd s
+        \ \le\ \exp\!\left(\frac{u\e^v-v}{2}\right)-1.} \tag{1}
+\]
+\bi{等号当且仅当 $u=v=0$。}{Equality holds if and only if $u=v=0$.}
+\end{claim}
+\bi{原题要求上下界处处成立。这里允许它们在零测集上失效，也允许 $h$ 不连续或不具备偶对称性。证明先按积分方向选取最不利的边界，再把跨过原点的情形化为两条有理函数比较。}
+{The pointwise hypotheses of the question can therefore be relaxed. The function $h$ can be discontinuous and need not be even. The direction of integration selects the extremal envelope. Two rational comparison curves then handle the intervals that straddle zero.}
+\topic{\bi{原始问题与证明范围}{Sources and scope}}
+{\small\bi{见}{See} \source{q/5159213}{Math Stack Exchange 5159213}
+\bi{及}{and} \source{a/4293278}{Kaseorg, answer 4293278}.
+\bi{循环求和题已有其他解法。本文所证的是 (K) 和 (1)。截至 2026 年 12 月 27 日的检索未找到 (1) 的既有证明，不能据此认定优先权。}
+{The cyclic sum already has other proofs. Our claims concern (K) and (1). A search on 27 December 2026 found no previous proof of (1). This does not establish priority.}}
+\formal{Main}{\texttt{envelope}, \texttt{envelope\_ae}, \texttt{envelope\_eq\_iff}}
+
+\pagehead{01}{\bi{积分方向与同号情形}{Orientation and same-sign endpoints}}
+\bi{由于 $0\le\ell(r)\le r^2/2\le m(r)\le r^2$，被积函数几乎处处介于 $0$ 和 $1$ 之间，故它在有界区间上可积。记}
+{Since $0\le\ell(r)\le r^2/2\le m(r)\le r^2$, the integrand lies between zero and one almost everywhere and is integrable on every bounded interval. Write}
+\[
+ q_H(s)=\e^{-H(|s|)/2},\qquad A_H(x)=\int_0^x q_H(s)\dd s,\qquad
+ E(u,v)=2\left(\e^{(u\e^v-v)/2}-1\right).
+\]
+\bi{当 $u>v$ 时，取 $H=L$ 使积分最大。当 $u<v$ 时，积分反向，取 $H=U$ 使它最大。故只需证明除原点外 $E(u,v)>A_H(u)-A_H(v)$。以下反复使用}
+{For $u>v$ the largest integral uses $H=L$. For $u<v$ the orientation reverses the comparison, so use $H=U$. We must show $E(u,v)>A_H(u)-A_H(v)$ away from the origin. We will use}
+\[
+  0\le U(r)\le\log(1+r^2)<r\quad(r>0). \tag{2}
+\]
+\bi{末步源于 $\e^r\ge1+r+r^2/2+r^3/6>1+r^2$。}
+{Indeed, $\e^r\ge1+r+r^2/2+r^3/6>1+r^2$.}
+
+\topic{\bi{相等端点和正向积分}{Equal endpoints and forward orientation}}
+\bi{$u=v$ 时，$v(\e^v-1)$ 非负且仅在零点消失。若 $u>v$ 且 $v\ge0$ 或 $u\le0$，则 $u\e^v\ge u$，故 $E(u,v)>u-v\ge A_L(u)-A_L(v)$。}
+{For $u=v$, the product $v(\e^v-1)$ is positive unless $v=0$. If $u>v$ with $v\ge0$ or $u\le0$, then $u\e^v\ge u$. Thus $E(u,v)>u-v\ge A_L(u)-A_L(v)$.}
+
+\topic{\bi{反向积分}{Reverse orientation}}
+\bi{若 $0\le u<v$，则差值对 $u$ 的导数 $\e^{(u\e^v+v)/2}-q_U(u)$ 非负，故归结到 $u=0<v$，这在下一节处理。}
+{If $0\le u<v$, the gap has nonnegative $u$-derivative $\e^{(u\e^v+v)/2}-q_U(u)$. This reduces to $u=0<v$, covered in the next section.}
+
+\bi{若 $u<v\le0$，写 $u=-x,\ v=-y$，令 $d=x\e^{-y}-y$。若 $d\le0$，则 $E\ge0$ 而积分为负。若 $d>0$，由 (2) 可得}
+{If $u<v\le0$, set $u=-x,\ v=-y$ and $d=x\e^{-y}-y$. For $d\le0$, we have $E\ge0$ and a negative integral. For $d>0$, (2) gives}
+\[
+ A_U(v)-A_U(u)\ \ge\ \arsinh x-\arsinh y\ \ge\ \arsinh d.
+\]
+\bi{第一步是对 $(1+s^2)^{-1/2}$ 积分。第二步由双曲正弦加法公式和下列估计得出}
+{The first step integrates $(1+s^2)^{-1/2}$. For the second, apply the addition formula for hyperbolic sine and observe that}
+\[
+ \begin{aligned}
+ \sinh(\arsinh d+\arsinh y)
+ &=d\sqrt{1+y^2}+y\sqrt{1+d^2}\\
+ &\le d(1+y^2/2)+y(1+d)\\
+ &\le(d+y)(1+y+y^2/2)\le(d+y)\e^y=x.
+ \end{aligned}
+\]
+\bi{最后，(2) 给出 $(1+s^2)^{-1/2}>\e^{-s/2}$（$s>0$）。在 $[0,d]$ 上积分即得 $\arsinh d>2(1-\e^{-d/2})=-E(u,v)$，完成证明。}
+{Finally (2) implies $(1+s^2)^{-1/2}>\e^{-s/2}$ for $s>0$. Integration on $[0,d]$ gives $\arsinh d>2(1-\e^{-d/2})=-E(u,v)$ as required.}
+\formal{SameSide}{\texttt{arsinh\_shift}, \texttt{forward\_strict}, \texttt{reverse\_strict}}
+
+
+\pagehead{02}{\bi{矩形上的最小值}{A minimum on a rectangle}}
+\bi{令 $x\ge0,\ w>0$。跨越原点的两个方向分别对应以下差值}
+{Let $x\ge0$ and $w>0$. The two orientations across the origin give the gaps}
+\[
+ \begin{aligned}
+ P(x,w)&=E(x,-w)-A_L(x)+A_L(-w),& t&=x\e^{-w},\\
+ R(x,w)&=E(-x,w)-A_U(-x)+A_U(w),& t&=x\e^{w}.
+ \end{aligned}
+\]
+\bi{两行的 $t$ 各有定义。由微积分基本定理，}
+{Each row has its own $t$. By the fundamental theorem of calculus,}
+\[
+ \begin{array}{ll}
+ P_x=\e^{(t-w)/2}-q_L(x), & P_w=(1-t)\e^{(t+w)/2}-q_L(w),\\[3pt]
+ R_x=q_U(x)-\e^{(w-t)/2}, & R_w=q_U(w)-(1+t)\e^{-(t+w)/2}.
+ \end{array}
+\]
+\bi{只对显式差值求导。两个边界函数的连续性已经足够。}
+{Only the explicit gaps are differentiated. Continuity of the two envelopes suffices.}
+
+\topic{\bi{为什么只需控制水平驻点}{Why horizontal stationary points suffice}}
+\bi{固定待证点 $(x_0,W)$，取矩形 $[0,X]\times[0,W]$，其中 $X>x_0+W\e^W+1$。对 $B=P$ 和 $B=R$ 分别考察最小值。}
+{Fix the point $(x_0,W)$ under consideration. Work on $[0,X]\times[0,W]$ with $X>x_0+W\e^W+1$. Consider each of $B=P,R$ in turn.}
+
+\bi{底边上 $B(0,0)=0$，且 $B_x(x,0)\ge0$，由 $L(x)\ge0$ 和 $U(x)\le x$ 即得。离开底边后，左边界的 $B_x$ 严格为负。右边界上，$X\e^{-w}>w$ 给出 $P_x>0$。又因 $X\e^w\ge X(1+w)>U(X)+w$，故 $R_x>0$。}
+{On the base $B(0,0)=0$ and $B_x(x,0)\ge0$ by $L(x)\ge0$ and $U(x)\le x$. Above the base, $B_x$ is negative on the left edge. On the right, $X\e^{-w}>w$ gives $P_x>0$, and $X\e^w\ge X(1+w)>U(X)+w$ gives $R_x>0$.}
+
+\begin{claim}
+\bi{因此，若最小值点位于底边上方，它在水平方向必是内点，满足 $B_x=0$。同时必有 $B_w\le0$，因为可以向下移动。这一条件对上边界的最小值点也成立。}
+{A minimum above the base must therefore be horizontally interior, with $B_x=0$. It must also satisfy $B_w\le0$, since moving downward is possible. This condition covers the upper edge as well.}
+\end{claim}
+\bi{于是只需在水平驻点证明 $B_w>0$。令}
+{It remains to show $B_w>0$ at every horizontal stationary point. Put}
+\[
+ \phi(t)=t-2\log(1+t)\quad (t>-1),\qquad
+ \phi'(t)=\frac{t-1}{t+1}.
+\]
+\bi{由上面的偏导数公式，取对数后，两个待证蕴含式为}
+{Taking logarithms in the derivative tests reduces the task to}
+\begin{align}
+  t+L(x)=w &\ \Longrightarrow\quad t<1,\qquad \phi(-t)<w+L(w), \tag{3}\\
+  t=w+U(x) &\ \Longrightarrow\quad U(w)<w+\phi(t). \tag{4}
+\end{align}
+\bi{两式一旦成立，所有最小值点都在底边上，故 $w>0$ 时差值严格为正。}
+{Once (3) and (4) hold, every minimum lies on the base. Thus the gap is strictly positive for $w>0$.}
+\formal{Rectangle}{\texttt{rectangle}\quad \repo{Crossing}{\texttt{Crossing.lean}}}
+
+\pagehead{03}{\bi{正向积分的比较}{The forward comparison}}
+\bi{在 (3) 中 $t=x\e^{-w}$。我们要把 $t$ 从两个含有指数或对数的条件中消去。为此选取}
+{In (3), $t=x\e^{-w}$. To separate the two transcendental conditions, use}
+\[
+ D=4w^2+7w+6,\qquad p=p(w)=\frac{4w^2+6w}{D},\qquad
+ B=w^2+4w+6,\qquad b=\frac{6-2w}{B}.
+\]
+\topic{\bi{第一步\quad 证明 $t<p<1$}{Step 1. Locating the stationary point}}
+\bi{对 $w>0$，显然 $0<p<1$。又 $b\le\e^{-w}$，因为 $B\e^{-w}+2w$ 在 $0$ 处等于 $6$，其导数 $2-(w^2+2w+2)\e^{-w}$ 非负。令}
+{Clearly $0<p<1$ for $w>0$. Also $b\le\e^{-w}$, since $B\e^{-w}+2w$ starts at $6$ and has nonnegative derivative $2-(w^2+2w+2)\e^{-w}$. Write}
+\[
+ f(z)=z+\frac{3p^2}{6z+5p},\qquad S(p)=1+p+p^2/2+p^3/6.
+\]
+\bi{注意 $b$ 可能为负。但 $30b+7p>0$，因为乘以 $BD/2$ 后等于}
+{Although $b$ can be negative, $30b+7p>0$. Multiplication by $BD/2$ gives}
+\[
+ 14w^4-43w^3+318w^2+576w+540>0.
+\]
+\bi{前三项提取 $w^2$ 后，二次式的判别式为负。于是 $d=6b+5p>0$。若 $z>0$ 且 $z\ge b$，则}
+{The quadratic left after factoring $w^2$ from the first three terms has negative discriminant. Hence $d=6b+5p>0$. If $z>0$ and $z\ge b$, then}
+\[
+ f(z)-f(b)=(z-b)\frac{6zd+p(30b+7p)}{(6z+5p)d}\ge0.
+\]
+\bi{直接通分得 $(bd+3p^2)S(p)-d=2w^4 C(w)/(3B^2D^5)$，其中 $C$ 从常数项到最高次项的系数为}
+{Clearing denominators gives $(bd+3p^2)S(p)-d=2w^4 C(w)/(3B^2D^5)$, with the coefficients of $C$ in ascending order given by}
+\[
+ \begin{gathered}
+ 34992,\ 373248,\ 1595052,\ 3689064,\ 5408748,\ 5301477,\\
+ 3504378,\ 1498760,\ 379072,\ 47552,\ 4608.
+ \end{gathered}
+\]
+\bi{故}{Consequently}
+\[
+ \e^{-p}\le 1/S(p)<f(b)\le f(\e^{-w})=\e^{-w}\bigl(1+\ell(p\e^w)\bigr).
+\]
+\bi{这给出 $w<p+L(p\e^w)$。因 $\ell$ 在非负半轴递增，与 $t+L(t\e^w)=w$ 比较即得 $t<p$。}
+{Hence $w<p+L(p\e^w)$. Since $\ell$ increases on the nonnegative axis, comparison with $t+L(t\e^w)=w$ gives $t<p$.}
+
+\topic{\bi{第二步\quad 确定竖直导数的符号}{Step 2. The vertical derivative}}
+\bi{函数 $w+L(w)-\phi(-p(w))$ 在零点为零，且导数为}
+{The function $w+L(w)-\phi(-p(w))$ vanishes at zero. Its derivative is}
+\[
+ \frac{w^3(240w^5+2728w^4+8931w^3+15564w^2+14868w+6480)}
+ {(w+6)(5w+6)(3w^2+5w+6)D^2}>0.
+\]
+\bi{$\phi$ 在 $(-1,1)$ 上递减，因此 $\phi(-t)\le\phi(-p)<w+L(w)$。这就证明了 (3)。}
+{Since $\phi$ decreases on $(-1,1)$, we have $\phi(-t)\le\phi(-p)<w+L(w)$, proving (3).}
+\formal{Forward}{\texttt{algebra}, \texttt{first}, \texttt{second}, \texttt{sign}}
+
+\pagehead{04}{\bi{反向积分在原点附近的比较}{The reverse case near zero}}
+\bi{在 (4) 中，$t=x\e^w=w+U(x)$。这一节处理 $0<w\le2/3$。先记下三个事实。}
+{In (4), $t=x\e^w=w+U(x)$. In this section $0<w\le2/3$. We start with three useful facts.}
+\[
+ m(z)=\frac{z^2(3+5z)}{6+5z},\qquad U(z)\le m(z)\le z^2,\qquad
+ U(z)=\log(1+m(z))\quad(0\le z\le1).
+\]
+\bi{前两个关系在整个非负半轴成立，且 $m$ 递增。最后一个等式可由下式看出}
+{The first two statements and monotonicity of $m$ hold on the whole nonnegative axis. For the last equality use}
+\[
+ \e^{z^2/2}\le\frac{4+z^2}{4-z^2}\le 1+m(z).
+\]
+\bi{第一步可取对数后求导。第二步通分后的差为 $z^3(10-3z-5z^2)/((4-z^2)(6+5z))\ge0$。}
+{For the first step, take logarithms and differentiate. In the second step the difference is $z^3(10-3z-5z^2)/((4-z^2)(6+5z))\ge0$.}
+
+\topic{\bi{用三次多项式控制 $t$}{Bounding $t$ by a cubic}}
+\bi{若 $x\ge1$，则 $x\e^w\ge x+xw>w+U(x)$，矛盾。故 $x<1$。又 $x(1+w)\le w+x^2$，即 $(1-x)(x-w)\le0$，故 $x\le w$。令}
+{If $x\ge1$, then $x\e^w\ge x+xw>w+U(x)$, a contradiction. Thus $x<1$. Also $x(1+w)\le w+x^2$, or $(1-x)(x-w)\le0$, hence $x\le w$. Put}
+\[
+ r=w+\frac{w^2}{2}-\frac{w^3}{12},\qquad y=\frac{r}{1+w+w^2/2}.
+\]
+\bi{有 $0<r<1$ 且 $y\e^w\ge r$。展开得}
+{Then $0<r<1$ and $y\e^w\ge r$. Direct expansion gives}
+\[
+ (r-w)(6+5y)-y^2(3+5y)=\frac{w^4 C_1(w)}{216(w^2+2w+2)^3},
+\]
+\[
+ C_1(w)=15w^6-223w^5-348w^4+3684w^3+15288w^2+20736w+9648.
+\]
+\bi{因 $w^5\le w^4\le w^3$，故 $C_1(w)>0$，从而 $m(y)<r-w$。若 $x\le y$，则 $t\le w+m(y)<r$。若 $x>y$，由 $\ell$ 递增得到}
+{Since $w^5\le w^4\le w^3$, we have $C_1(w)>0$ and $m(y)<r-w$. If $x\le y$, then $t\le w+m(y)<r$. If $x>y$, monotonicity of $\ell$ gives}
+\[
+ m(x)-m(y)\le (x-y)(x+y)\le(x-y)\e^w\le t-r.
+\]
+\bi{这里用了 $x+y\le2w\le1+w\le\e^w$。于是 $t\le w+m(x)<t$，矛盾。}
+{Here $x+y\le2w\le1+w\le\e^w$. This would imply $t\le w+m(x)<t$.}
+
+\topic{\bi{剩余的符号判定}{The remaining sign}}
+\bi{$w+\phi(r)-\log(1+m(w))$ 在零点为零。它的导数为}
+{The function $w+\phi(r)-\log(1+m(w))$ vanishes at zero. Its derivative is}
+\[
+ \frac{w^3 C_2(w)}{4(5w+6)(12+12w+6w^2-w^3)(5w^3+3w^2+5w+6)},
+\]
+\[
+ C_2(w)=25w^6-205w^5-307w^4+2710w^3+4888w^2+1908w+384>0.
+\]
+\bi{同样用 $w^5\le w^4\le w^3$ 即知正性。因 $\phi(t)\ge\phi(r)$，(4) 得证。}
+{Again use $w^5\le w^4\le w^3$. Now $\phi(t)\ge\phi(r)$ proves (4).}
+\formal{ReverseSmall}{\texttt{radius\_le}, \texttt{upper}, \texttt{small}}
+
+\pagehead{05}{\bi{反向积分的其余区间}{The rest of the reverse case}}
+\bi{现在设 $w\ge2/3$。此时不必再求 $t$ 的精细上界。由 $t=w+U(x)\ge w$ 及 $\phi$ 的单调性，}
+{Now suppose $w\ge2/3$. We no longer need a precise upper bound on $t$. Since $t=w+U(x)\ge w$, monotonicity gives}
+\[
+ \phi(t)\ge\phi(1)=1-2\log 2,\qquad
+ \phi(t)\ge\phi(w)\ \ \bi{\text{当 }}{\text{if }}w\ge1.
+\]
+\bi{只需对 $U$ 定义中的两部分分别估计。记 $S_n(z)=\sum_{j=0}^n z^j/j!$，当 $z>0$ 时 $\e^z>S_n(z)$。下面三个有理数比较控制所有分界点。}
+{We bound the two parts of $U$ separately. Write $S_n(z)=\sum_{j=0}^n z^j/j!$, so $\e^z>S_n(z)$ for $z>0$. Three rational comparisons settle all endpoints.}
+\begin{claim}
+\[
+ \begin{aligned}
+ S_5(5/3)&=7663/1458>328/63,\\
+ S_4(24/25)&=1017049/390625>13/5,\\
+ S_7(16/5)&=197856517/8203125>15041/625.
+ \end{aligned}
+\]
+\end{claim}
+\topic{\bi{对数项 $\log(1+m(w))$}{The term $\log(1+m(w))$}}
+\bi{当 $2/3\le w\le8/5$ 时，$w-\log(1+m(w))$ 递增。其导数的分母为 $(6+5w)(6+5w+3w^2+5w^3)$，分子为}
+{On $[2/3,8/5]$ the function $w-\log(1+m(w))$ increases. Its derivative has denominator $(6+5w)(6+5w+3w^2+5w^3)$ and numerator}
+\[
+ \frac{(10w^2-w-12)^2+9w(8-w)}4>0.
+\]
+\bi{由 $4(1+m(2/3))=328/63<\e^{5/3}$ 得 $\log(1+m(w))<w+\phi(1)$。这已覆盖 $w\le1$ 的整个区间。}
+{Since $4(1+m(2/3))=328/63<\e^{5/3}$, this proves $\log(1+m(w))<w+\phi(1)$. By the unit-interval identity on the preceding page, this suffices up to $w=1$.}
+
+\topic{\bi{从 $1$ 到 $8/5$ 的二次项}{The quadratic term from $1$ to $8/5$}}
+\bi{$w+\phi(w)-w^2/2$ 的导数为 $-w(w-1)/(1+w)\le0$。其在 $8/5$ 处的值为 $48/25-2\log(13/5)>0$，由第二个有理数比较可知。故 $w^2/2<w+\phi(t)$。}
+{The derivative of $w+\phi(w)-w^2/2$ is $-w(w-1)/(1+w)\le0$. At $8/5$ the value is $48/25-2\log(13/5)>0$ by the second comparison. Hence $w^2/2<w+\phi(t)$.}
+
+\topic{\bi{当 $w\ge8/5$ 时}{The tail $w\ge8/5$}}
+\bi{由 $U(w)\le\log(1+w^2)$，只需验证 $w+\phi(w)>\log(1+w^2)$。两边之差的导数为}
+{By $U(w)\le\log(1+w^2)$, it suffices to prove $w+\phi(w)>\log(1+w^2)$. The derivative of the difference is}
+\[
+ \frac{2w^2(w-1)}{(1+w)(1+w^2)}>0.
+\]
+\bi{在 $w=8/5$ 处，不等式等价于 $\e^{16/5}>15041/625$。这正是第三个比较的推论。(4) 得证，至此 (1) 及其等号条件全部成立。}
+{At $w=8/5$ the inequality is equivalent to $\e^{16/5}>15041/625$, by the third comparison. This completes (4), and hence (1) with its equality condition.}
+\formal{Reverse}{\texttt{middle}, \texttt{quadratic}, \texttt{tail}, \texttt{sign}}
+
+\pagehead{06}{\bi{两个推论与常数的最优性}{Consequences and sharpness}}
+\bi{若 $k(0)=0$，且对 $t\ge0$ 有}
+{Suppose $k(0)=0$ and for $t\ge0$}
+\[
+ \frac{1}{2(1+t)}\le k'(t)\le\min\left\{\frac12,\frac{1}{1+t}\right\}.
+\]
+\bi{积分并取 $t=s^2$ 即得}
+{Integrating and taking $t=s^2$ gives}
+\[
+ L(|s|)\le\frac12\log(1+s^2)\le k(s^2)
+ \le\min\{s^2/2,\log(1+s^2)\}\le U(|s|).
+\]
+\bi{第一步等价于 $(1+\ell(|s|))^2\le1+s^2$，通分即得。下列两个函数满足上述导数条件}
+{The first inequality follows by clearing denominators in $(1+\ell(|s|))^2\le1+s^2$. The derivative test applies to both functions below.}
+\[
+ k_1(t)=\log(1+t/2),\qquad
+ k_2(t)=\frac52\log(1+t/3)-2\log(1+t/6).
+\]
+\bi{事实上，$k_1'(t)=1/(2+t)$，$k_2'(t)=(18+t)/(2(3+t)(6+t))$。比较时只需 $t\ge0$ 以及 $t^2-t+18>0$。}
+{Indeed, $k_1'(t)=1/(2+t)$ and $k_2'(t)=(18+t)/(2(3+t)(6+t))$. The comparisons use $t\ge0$ and $t^2-t+18>0$.}
+
+\topic{\bi{从积分回到正变量}{From the integral to positive variables}}
+\bi{取 $h(s)=k_1(s^2)$，(1) 左侧变成 $\int_v^u (4+2s^2)^{-1/2}\dd s$，这就恢复了 \source{a/5159199}{heather milkem 的结论}。取 $h(s)=k_2(s^2)$，注意}
+{For $h(s)=k_1(s^2)$ the left side of (1) becomes $\int_v^u (4+2s^2)^{-1/2}\dd s$, recovering the result of \source{a/5159199}{heather milkem}. For $h(s)=k_2(s^2)$, observe that}
+\[
+ \frac{\dd}{\dd s}\frac{s}{(1+s^2/3)^{1/4}}
+ =\frac{1+s^2/6}{(1+s^2/3)^{5/4}}=\e^{-k_2(s^2)/2}.
+\]
+\bi{因此令 $u=\log x,\ v=\log y$，即得 (K)。等号条件 $u=v=0$ 等价于 $x=y=1$。}
+{Taking $u=\log x,\ v=\log y$ now gives (K). Equality $u=v=0$ translates to $x=y=1$.}
+
+\topic{\bi{三次项为什么恰好是 $5/12$}{Why the cubic constant is $5/12$}}
+\bi{原题作者给出如下必要条件。设 $h(s)=s^2/2+c|s|^3+o(|s|^3)$。在 (1) 中取 $u=z,\ v=-z+z^2/2$。因 $\e^{-h(s)/2}=1-s^2/4-c|s|^3/2+o(|s|^3)$，积分并展开右侧得}
+{The question gives the following necessity test. Let $h(s)=s^2/2+c|s|^3+o(|s|^3)$ and take $u=z,\ v=-z+z^2/2$. Integrate $\e^{-h(s)/2}=1-s^2/4-c|s|^3/2+o(|s|^3)$ and expand the other side to obtain}
+\[
+ \e^{(u\e^v-v)/2}-1-\frac12\int_v^u\e^{-h(s)/2}\dd s
+ = z^4\left(\frac5{96}+\frac{c}{8}\operatorname{sgn} z\right)+o(z^4).
+\]
+\bi{分别令 $z$ 从正、负两边趋于零得 $|c|\le5/12$。边界 $L$ 和 $U$ 的三次项系数分别为 $-5/12$ 和 $5/12$，故两端都能达到。此渐近说明来自原题，Lean 证明独立于它。}
+{The two signs of $z$ force $|c|\le5/12$. Both endpoints occur, since $L$ and $U$ have cubic coefficients $-5/12$ and $5/12$, respectively. This asymptotic observation from the question is separate from the Lean proof.}
+\formal{Corollaries}{\texttt{kaseorg}, \texttt{kaseorg\_eq\_iff}, \texttt{arsinh\_integral}}
+\end{document}

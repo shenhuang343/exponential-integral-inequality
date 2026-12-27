@@ -4,6 +4,8 @@
 
 2026-12-27 · Lean 4.37.1 · Mathlib v4.37.1
 
+[中文证明 PDF](output/pdf/proof-zh.pdf) · [English proof PDF](output/pdf/proof-en.pdf) · [排版源码与代数复核 / Source and checks](paper/) · [Lean 定理清单](Audit.lean)
+
 本文证明 [user582761 于 2026 年 12 月 26 日在 Math Stack Exchange 提出的不等式](https://math.stackexchange.com/q/5159213)，并确定全部等号情形。它也能推出 [Anders Kaseorg 在 2021 年猜测的逐项不等式](https://math.stackexchange.com/a/4293278)。
 
 ## 2021 年的猜想 / Kaseorg's conjecture
