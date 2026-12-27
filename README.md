@@ -71,6 +71,8 @@ lake env lean --trust=0 Audit.lean
 lake env leanchecker ExpIntegral
 ```
 
+[Six-checker replay report and instructions](verification/)
+
 The audit reports only `propext`, `Classical.choice` and `Quot.sound`. The proof contains no admitted steps and uses no numerical oracle.
 
 ## 来源和范围 / Provenance
