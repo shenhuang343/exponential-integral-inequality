@@ -6,7 +6,25 @@
 
 本文证明 [user582761 于 2026 年 12 月 26 日在 Math Stack Exchange 提出的不等式](https://math.stackexchange.com/q/5159213)，并确定全部等号情形。它也能推出 [Anders Kaseorg 在 2021 年猜测的逐项不等式](https://math.stackexchange.com/a/4293278)。
 
-## 结论 / Theorem
+## 2021 年的猜想 / Kaseorg's conjecture
+
+对所有 $x,y>0$ 定义
+
+$$
+F(x)=\frac{\log x}{2\sqrt[4]{1+(\log x)^2/3}}.
+$$
+
+则有
+
+$$
+\sqrt{\frac{x^y}{y}}-1\ge F(x)-F(y),
+$$
+
+且等号当且仅当 $x=y=1$。[Lean 证明](ExpIntegral/Corollaries.lean)中的定理 `kaseorg` 和 `kaseorg_eq_iff` 直接使用这两个正变量。
+
+The inequality holds for all positive $x,y$, with equality precisely at $x=y=1$. It follows from the integral theorem below with $u=\log x$, $v=\log y$ and $h(s)=\frac52\log(1+s^2/3)-2\log(1+s^2/6)$.
+
+## 更一般的结论 / Integral theorem
 
 For $x\in\mathbb R$ put
 
@@ -45,7 +63,7 @@ The main statements are in [`ExpIntegral/Main.lean`](ExpIntegral/Main.lean). The
 With [Lean and Lake](https://lean-lang.org/install/) installed, run the following commands in the repository root.
 
 ```sh
-lake exe cache get Mathlib.Analysis.SpecialFunctions.Arsinh Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus Mathlib.Analysis.Calculus.LocalExtr.Basic Mathlib.Tactic.GCongr
+lake exe cache get Mathlib.Analysis.SpecialFunctions.Arsinh Mathlib.Analysis.SpecialFunctions.Pow.Real Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus Mathlib.Analysis.Calculus.LocalExtr.Basic Mathlib.Tactic.GCongr
 lake build
 lake env lean --trust=0 Audit.lean
 lake env leanchecker ExpIntegral

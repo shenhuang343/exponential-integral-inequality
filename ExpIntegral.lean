@@ -1,3 +1,3 @@
 module
 
-public import ExpIntegral.Main
+public import ExpIntegral.Corollaries
