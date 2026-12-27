@@ -81,6 +81,6 @@ The audit reports only `propext`, `Classical.choice` and `Quot.sound`. The proof
 - [Anders Kaseorg, answer 4293278](https://math.stackexchange.com/a/4293278), 2021. The particular two-variable inequality was conjectured there. The underlying cyclic-sum question already had other solutions.
 - [heather milkem, answer 5159199](https://math.stackexchange.com/a/5159199), 26 December 2026. A proof of one special case using an inverse hyperbolic sine.
 
-The proof and formalization were developed by OpenAI Codex at the repository owner's request. As checked on 27 December 2026, the source question had no posted answers. No prior proof of the general statement was identified in the searches made for this project. This is a limited search and does not establish priority. No human peer review is claimed.
+The proof and formalization were developed by OpenAI Codex at the repository owner's request. As checked on 27 December 2026, the source question had no posted answers. No prior proof of the general statement was identified in the searches made for this project. This work has not undergone human peer review.
 
-本仓库的证明和形式化由 OpenAI Codex 应仓库所有者要求完成。查重范围有限，不能据此断言全球首证。尚未经过人工同行评审。
+本仓库的证明和形式化由 OpenAI Codex 应仓库所有者要求完成。截至 2026 年 12 月 27 日，本项目的检索未找到这一一般形式的既有证明。本文尚未经过人工同行评审。

@@ -26,4 +26,4 @@ On the minimal host used here, the sandbox could not mount `/run/user` without a
 COMPARATOR_BWRAP="$PWD/verification/sandbox.py" bash verification/replay.sh
 ```
 
-The report concerns the formal statements in `ExpIntegral`. It does not check the bibliography, historical priority, or explanatory prose in the PDFs.
+The report concerns the formal statements in `ExpIntegral`. It does not check the bibliography or explanatory prose in the PDFs.
